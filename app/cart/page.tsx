@@ -4,9 +4,18 @@ import { useCart } from '@/contexts/CartContext';
 import { Trash2, Plus, Minus, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState } from 'react';
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  const handleRemove = async (id: string) => {
+    setRemovingId(id);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    removeFromCart(id);
+    setRemovingId(null);
+  };
 
   if (cart.length === 0) {
     return (
@@ -60,10 +69,11 @@ export default function CartPage() {
                     <p className="text-sm text-gray-600">{item.category}</p>
                   </div>
                   <button
-                    onClick={() => removeFromCart(item.id)}
-                    className="text-red-500 hover:text-red-700 transition-all transform hover:scale-110 bg-red-50 p-2 rounded-lg"
+                    onClick={() => handleRemove(item.id)}
+                    disabled={removingId === item.id}
+                    className="text-red-500 hover:text-red-700 transition-all transform hover:scale-110 bg-red-50 p-2 rounded-lg disabled:opacity-50"
                   >
-                    <Trash2 size={20} />
+                    <Trash2 size={20} className={removingId === item.id ? 'animate-spin' : ''} />
                   </button>
                 </div>
 

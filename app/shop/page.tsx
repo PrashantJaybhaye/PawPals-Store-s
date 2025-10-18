@@ -13,6 +13,7 @@ export default function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [categories, setCategories] = useState<string[]>([]);
@@ -28,6 +29,7 @@ export default function ShopPage() {
   const loadProducts = async () => {
     try {
       setLoading(true);
+      setError(null);
       const productsCollection = collection(db, 'products');
       const productsSnapshot = await getDocs(productsCollection);
       const productsList = productsSnapshot.docs.map(doc => ({
@@ -43,6 +45,7 @@ export default function ShopPage() {
       setCategories(uniqueCategories);
     } catch (error) {
       console.error('Error loading products:', error);
+      setError('Failed to load products. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -67,8 +70,32 @@ export default function ShopPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[80vh] bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50">
-        <Loader2 className="animate-spin text-blue-600" size={48} />
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="animate-spin text-blue-600 mx-auto mb-4" size={64} />
+          <p className="text-xl font-semibold text-gray-700">Loading products...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 max-w-md text-center border-2 border-red-200">
+          <div className="text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Products</h2>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => {
+              setError(null);
+              loadProducts();
+            }}
+            className="bg-blue-900 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-800 transition-all shadow-lg"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

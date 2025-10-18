@@ -15,6 +15,7 @@ export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [categories, setCategories] = useState<string[]>([]);
@@ -30,6 +31,7 @@ export default function Home() {
   const loadProducts = async () => {
     try {
       setLoading(true);
+      setError(null);
       
       // Seed products if needed
       await seedProducts();
@@ -44,17 +46,19 @@ export default function Home() {
       } as Product));
       
       setProducts(productsData);
-      
       // Extract unique categories
       const uniqueCategories = Array.from(
         new Set(productsData.map(p => p.category))
       );
       setCategories(uniqueCategories);
-      
     } catch (error) {
       console.error('Error loading products:', error);
+      setError('Failed to load products. Please refresh the page or try again later.');
     } finally {
       setLoading(false);
+      if (error) {
+        setTimeout(() => setError(null), 5000);
+      }
     }
   };
 
@@ -82,8 +86,32 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[80vh]">
-        <Loader2 className="animate-spin text-purple-600" size={48} />
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="animate-spin text-blue-600 mx-auto mb-4" size={64} />
+          <p className="text-xl font-semibold text-gray-700">Loading amazing products...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 max-w-md text-center border-2 border-red-200">
+          <div className="text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Oops! Something went wrong</h2>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => {
+              setError(null);
+              loadProducts();
+            }}
+            className="bg-blue-900 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-800 transition-all shadow-lg transform hover:scale-105"
+          >
+            Try Again
+          </button>
+        </div>
       </div>
     );
   }

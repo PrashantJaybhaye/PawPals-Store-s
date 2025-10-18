@@ -2,9 +2,10 @@
 
 import { Product } from '@/types';
 import { useCart } from '@/contexts/CartContext';
-import { ShoppingCart, Star } from 'lucide-react';
+import { ShoppingCart, Star, Check } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState } from 'react';
 
 interface ProductCardProps {
   product: Product;
@@ -12,10 +13,26 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
+  const [isAdding, setIsAdding] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
-    addToCart(product);
+    
+    if (product.stock === 0 || isAdding) return;
+    
+    setIsAdding(true);
+    
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300)); // Simulate async
+      addToCart(product);
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 2000);
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   return (
@@ -59,14 +76,25 @@ export default function ProductCard({ product }: ProductCardProps) {
               
               <button
                 onClick={handleAddToCart}
-                disabled={product.stock === 0}
-                className={`px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
+                disabled={product.stock === 0 || isAdding}
+                className={`px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm transition-all whitespace-nowrap flex items-center gap-2 ${
                   product.stock === 0
                     ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                    : showSuccess
+                    ? 'bg-green-600 text-white'
                     : 'bg-blue-900 hover:bg-blue-800 text-white'
                 }`}
               >
-                Add Item
+                {showSuccess ? (
+                  <>
+                    <Check size={16} />
+                    Added!
+                  </>
+                ) : isAdding ? (
+                  'Adding...'
+                ) : (
+                  'Add Item'
+                )}
               </button>
             </div>
           </div>

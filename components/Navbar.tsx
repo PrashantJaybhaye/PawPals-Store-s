@@ -79,15 +79,16 @@ export default function Navbar() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden"
+            className="md:hidden text-gray-700 hover:text-orange-600 transition"
+            aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
 
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 space-y-3">
+          <div className="md:hidden bg-white border-t border-gray-200 py-4 px-4 space-y-4">
             <Link
               href="/"
               className="block hover:text-purple-200 transition"
