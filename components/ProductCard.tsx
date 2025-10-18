@@ -20,65 +20,55 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Link href={`/product/${product.id}`}>
-      <div className="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden group cursor-pointer">
-        <div className="relative h-64 overflow-hidden bg-gray-100">
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            fill
-            className="object-cover group-hover:scale-110 transition-transform duration-300"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-          {product.stock < 10 && product.stock > 0 && (
-            <div className="absolute top-2 right-2 bg-orange-500 text-white px-2 py-1 rounded text-xs font-semibold">
-              Only {product.stock} left
-            </div>
-          )}
-          {product.stock === 0 && (
-            <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-semibold">
-              Out of Stock
-            </div>
-          )}
-        </div>
-        
-        <div className="p-4">
-          <div className="text-sm text-purple-600 font-semibold mb-1">
-            {product.category}
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">
-            {product.name}
-          </h3>
-          <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-            {product.description}
-          </p>
-          
-          <div className="flex items-center mb-3">
-            {product.rating && (
-              <>
-                <Star size={16} className="text-yellow-400 fill-yellow-400" />
-                <span className="ml-1 text-sm text-gray-600">
-                  {product.rating.toFixed(1)}
-                </span>
-              </>
-            )}
+      <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group cursor-pointer border border-gray-200 hover:border-orange-300 h-full">
+        <div className="flex items-center gap-4 p-4">
+          {/* Image Section - Square on left */}
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 flex-shrink-0 overflow-hidden rounded-lg bg-gray-50">
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              className="object-cover group-hover:scale-110 transition-transform duration-500"
+              sizes="128px"
+            />
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-2xl font-bold text-purple-600">
-              ${product.price.toFixed(2)}
-            </span>
-            <button
-              onClick={handleAddToCart}
-              disabled={product.stock === 0}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                product.stock === 0
-                  ? 'bg-gray-300 cursor-not-allowed'
-                  : 'bg-purple-600 hover:bg-purple-700 text-white'
-              }`}
-            >
-              <ShoppingCart size={18} />
-              <span className="text-sm font-semibold">Add</span>
-            </button>
+          {/* Content Section - Right side */}
+          <div className="flex-1 min-w-0 flex flex-col justify-between">
+            {/* Title */}
+            <h3 className="text-sm sm:text-base font-semibold text-gray-900 mb-1 line-clamp-2 leading-tight">
+              {product.name}
+            </h3>
+            
+            {/* Description - Hidden on mobile */}
+            <p className="hidden md:block text-xs text-gray-600 mb-2 line-clamp-2 leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Category */}
+            <p className="text-xs text-gray-500 mb-2">{product.category}</p>
+
+            {/* Price and Button Row */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs text-gray-500">MRP</div>
+                <div className="text-lg sm:text-xl font-bold text-gray-900">
+                  ₹{product.price.toFixed(0)}
+                </div>
+              </div>
+              
+              <button
+                onClick={handleAddToCart}
+                disabled={product.stock === 0}
+                className={`px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
+                  product.stock === 0
+                    ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                    : 'bg-blue-900 hover:bg-blue-800 text-white'
+                }`}
+              >
+                Add Item
+              </button>
+            </div>
           </div>
         </div>
       </div>

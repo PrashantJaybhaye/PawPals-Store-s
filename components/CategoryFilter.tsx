@@ -12,25 +12,25 @@ export default function CategoryFilter({
   onCategoryChange
 }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap gap-2 justify-center">
+    <div className="flex flex-wrap gap-4 justify-center">
       <button
         onClick={() => onCategoryChange('All')}
-        className={`px-4 py-2 rounded-full font-semibold transition-colors ${
+        className={`px-8 py-4 rounded-2xl font-bold transition-all transform hover:scale-105 shadow-lg ${
           selectedCategory === 'All'
-            ? 'bg-purple-600 text-white'
-            : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-xl shadow-orange-300'
+            : 'bg-white text-gray-700 hover:bg-orange-50 border-2 border-orange-200'
         }`}
       >
-        All Products
+        🐾 All Pets
       </button>
       {categories.map((category) => (
         <button
           key={category}
           onClick={() => onCategoryChange(category)}
-          className={`px-4 py-2 rounded-full font-semibold transition-colors ${
+          className={`px-8 py-4 rounded-2xl font-bold transition-all transform hover:scale-105 shadow-lg ${
             selectedCategory === category
-              ? 'bg-purple-600 text-white'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-xl shadow-orange-300'
+              : 'bg-white text-gray-700 hover:bg-orange-50 border-2 border-orange-200'
           }`}
         >
           {category}
